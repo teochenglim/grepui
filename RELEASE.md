@@ -2,7 +2,7 @@
 
 The single place to see where grepui stands: what is shipped, what is planned, what each release proves, and how a release is cut. Per-release detail (scope, acceptance criteria, named tests, checklist) lives in [`RELEASE/vX.Y.Z.md`](RELEASE/README.md); this file is the readable roll-up and the changelog.
 
-> **Current state:** v0.1.0 to v0.18.0 are **ready** (code, tests and docs done; check `git log` for which are committed; tags and releases are the owner's step). v0.3.0's GitHub run failed in the `GreptimeDB integration` job (a test assumed flushed data); the fix ships in v0.4.0. v0.12.0 onward are planned and unstarted. Statuses below are updated when a release changes state, in the same change as the code.
+> **Current state:** v0.1.0 to v0.19.0 are **ready** (code, tests and docs done; check `git log` for which are committed; tags and releases are the owner's step). v0.3.0's GitHub run failed in the `GreptimeDB integration` job (a test assumed flushed data); the fix ships in v0.4.0. v0.12.0 onward are planned and unstarted. Statuses below are updated when a release changes state, in the same change as the code.
 
 ## 1. Summary
 
@@ -13,19 +13,20 @@ grepui is a multi-tenant observability UI for GreptimeDB: one Rust binary (axum)
 | Language / runtime | Rust (edition 2024), axum 0.8, sqlx (MySQL protocol to GreptimeDB), no Node anywhere |
 | Pinned GreptimeDB | `v1.3.0` (`GREPTIME_VERSION` in the Makefile, the compose file, CI); v1.2.x is unsupported |
 | Tenancy | Multi-tenant from v0.1.0: org-scoped routes; orgs map to GreptimeDB databases |
-| Releases planned | 18 (v0.1.0 to v0.18.0), then v1.0.0 (vision only) |
+| Releases planned | 19 (v0.1.0 to v0.19.0), then v1.0.0 (vision only) |
 | Requirements | 80 (`ARCH/00_requirements_traceability.md`) |
-| Acceptance criteria | 82, each governed by at least two named tests (`make ac-map`) |
+| Acceptance criteria | 83, each governed by at least two named tests (`make ac-map`) |
 | Licence | Apache-2.0 |
 | Artifacts per tag | tarballs for linux and macOS on amd64 and arm64 (with `.sha256`), multi-arch image on GHCR, GitHub Release with the notes from `RELEASE/<tag>.md` |
 
 ## 2. Release status
 
-Latest built: **v0.18.0: Documentation** (ready). Newest first.
+Latest built: **v0.19.0: Supply chain patch** (ready). Newest first.
 
 | Release | Theme | Status | ACs | Requirements covered |
 |---|---|---|---|---|
 | [v1.0.0](RELEASE/v1.0.0.md) | Better than the reference platform, shown by evidence (vision only) | planned | 0 | none yet |
+| [v0.19.0](RELEASE/v0.19.0.md) | Supply chain patch (Debian 13 base, Trivy 0.77.0) | ready | 1 | R-D3 |
 | [v0.18.0](RELEASE/v0.18.0.md) | Documentation (User Guide, Technical Guide in AsciiDoc; README with screenshots) | ready | 3 | R-D4 |
 | [v0.17.0](RELEASE/v0.17.0.md) | Hardening (golden API shapes, supported version, security review, security headers) | ready | 4 | R-C2 R-F4 R-Q1 R-O3 R-O4 |
 | [v0.16.0](RELEASE/v0.16.0.md) | LLM traces, metric-level views (analytics, sessions, alerts) | ready | 3 | R-AI5 R-AI6 R-AI10 |
@@ -65,6 +66,14 @@ Newest first. An entry is written when a release becomes `ready`; the same text 
 ### Unreleased
 
 - Requirements, architecture, positioning and parity matrix (ARCH 00–07), release plan with ACs for v0.1.0–v0.17.0, `scripts/seed.py` (demo traces and logs over OTLP/protobuf, `--db` per org).
+
+### v0.19.0: Supply chain patch (ready)
+
+Fixed: CVE-2026-136270 (HIGH, glibc) in the container image. The build stage moves to `rust:1-trixie` and the runtime to `distroless/base-nossl-debian13`; the Debian 12 distroless image still shipped the unfixed `libc6` on 2026-12-15. CI now runs Trivy 0.77.0 (the pinned `trivy-action` defaults to 0.70.0).
+
+Also fixed: advisories in `serde_json` (three) and `url` (one), and yanked `serde` and `pin-project-lite` versions. Ignored with a reason: `libsqlite3-sys` (in the lockfile, never compiled) and the `chrono` unmaintained notice (no vulnerability).
+
+No code, route, schema or flag change. The release tarballs are built on GitHub runners and are not affected by the base image.
 
 ### v0.18.0: Documentation (ready)
 

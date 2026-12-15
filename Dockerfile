@@ -5,7 +5,8 @@
 #   docker run -p 8080:8080 -e GREPTIME_MYSQL=mysql://root@host.docker.internal:4002/public grepui
 
 # ---- binary -----------------------------------------------------------------
-FROM rust:1-bookworm AS build
+# Build and runtime stay on the same Debian release: the binary links the builder's glibc.
+FROM rust:1-trixie AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock build.rs ./
 COPY src ./src
@@ -17,7 +18,7 @@ RUN cargo build --release --locked && cp target/release/grepui /grepui
 # ---- runtime: distroless without OpenSSL, uid 65532 ----------------------------
 # grepui's TLS client (OpenID Connect) is rustls with the ring provider and bundled roots, so
 # base-nossl still keeps libssl (and its CVEs) out of the image.
-FROM gcr.io/distroless/base-nossl-debian12:nonroot
+FROM gcr.io/distroless/base-nossl-debian13:nonroot
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="grepui" \
       org.opencontainers.image.description="Multi-tenant observability UI for GreptimeDB" \

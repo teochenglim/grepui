@@ -1,0 +1,5 @@
+# cargo-audit reads Cargo.lock, including crates that are never compiled.
+[advisories]
+# libsqlite3-sys (CVE-2026-119375): only in the lockfile through sqlx's optional SQLite driver, which grepui
+# does not enable (`cargo tree --target all -i libsqlite3-sys` prints nothing). Drop when sqlx moves to >=0.39.
+ignore = ["RUSTSEC-2026-0459"]

@@ -144,3 +144,26 @@ fn ac_0_1_13_security_workflow_scans_on_schedule() {
         "runtime image without libssl"
     );
 }
+
+#[test]
+fn ac_0_19_1_every_trivy_step_pins_one_version() {
+    let sec = workflows()
+        .into_iter()
+        .find(|(f, _)| f == "security.yml")
+        .expect("security.yml")
+        .1;
+    let steps = sec.matches("uses: aquasecurity/trivy-action@").count();
+    let versions: Vec<&str> = sec
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix("version: v"))
+        .collect();
+    assert!(steps > 0 && versions.len() == steps, "one version per step");
+    assert!(versions.iter().all(|v| *v == versions[0]), "{versions:?}");
+}
+
+#[test]
+fn ac_0_19_1_build_and_runtime_share_a_debian_release() {
+    let docker = fs::read_to_string("Dockerfile").unwrap();
+    assert!(docker.contains("FROM rust:1-trixie AS build"));
+    assert!(docker.contains("FROM gcr.io/distroless/base-nossl-debian13:nonroot"));
+}
